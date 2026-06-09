@@ -1,0 +1,266 @@
+{{#has_celebrations}}
+    <div id="celebration-queue">
+        {{#celebrations}}
+        <div class="gamification-site-celebration d-none justify-content-center align-items-center" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: {{#is_epic}}rgba(30, 20, 0, 0.95){{/is_epic}}{{^is_epic}}rgba(0,0,0,0.85){{/is_epic}}; z-index: 10000; flex-direction: column;">
+            <div style="width: 180px; height: 180px; margin-bottom: 2rem; animation: badgePopSpin 1.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;">{{{svg}}}</div>
+            <h1 class="{{#is_epic}}text-warning{{/is_epic}}{{^is_epic}}text-white{{/is_epic}} display-4 font-weight-bold" style="animation: slideUp 1s ease-out;">{{#is_epic}}LEGENDARY LOOT{{/is_epic}}{{^is_epic}}REWARD UNLOCKED{{/is_epic}}</h1>
+            <h2 class="text-info mt-2" style="animation: slideUp 1.2s ease-out;">{{task}}</h2>
+            <button class="btn btn-lg btn-outline-light mt-5" onclick="nextCelebration(this)">Continue</button>
+        </div>
+        {{/celebrations}}
+    </div>
+    <script>
+        function nextCelebration(btn) {
+            let current = btn.closest('.gamification-site-celebration');
+            let next = current.nextElementSibling;
+            current.remove();
+            if (next && next.classList.contains('gamification-site-celebration')) {
+                next.classList.remove('d-none');
+                next.classList.add('d-flex');
+            }
+        }
+        document.addEventListener("DOMContentLoaded", function() {
+            let firstCel = document.querySelector('.gamification-site-celebration');
+            if (firstCel) { firstCel.classList.remove('d-none'); firstCel.classList.add('d-flex'); }
+        });
+    </script>
+    <style>@keyframes badgePopSpin { 0% { transform: scale(0) rotate(-180deg); opacity: 0; } 80% { transform: scale(1.1) rotate(10deg); opacity: 1; } 100% { transform: scale(1) rotate(0deg); } } @keyframes slideUp { 0% { transform: translateY(50px); opacity: 0; } 100% { transform: translateY(0); opacity: 1; } }</style>
+{{/has_celebrations}}
+
+{{#has_alerts}}
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            let container = document.getElementById('gamification-toast-container');
+            if (!container) {
+                container = document.createElement('div'); container.id = 'gamification-toast-container';
+                container.style.cssText = 'position: fixed; top: 70px; left: 50%; transform: translateX(-50%); z-index: 9999; display: flex; flex-direction: column; gap: 10px; pointer-events: none;';
+                document.body.appendChild(container);
+            }
+            {{#alerts}}
+                let toast = document.createElement('div'); toast.className = 'alert shadow text-center';
+                toast.style.cssText = 'min-width: 280px; border-radius: 12px; border: 2px solid #28a745; background-color: #d4edda; animation: dropAndFade 4s forwards;';
+                toast.innerHTML = '<h4 class="mb-0 text-success font-weight-bold">{{points}}</h4><small class="text-dark">{{task}}</small>';
+                container.appendChild(toast);
+            {{/alerts}}
+            setTimeout(() => { if(container) container.innerHTML = ''; }, 4500);
+        });
+    </script>
+    <style>@keyframes dropAndFade { 0% {opacity:0; transform:translateY(-30px) scale(0.95);} 10% {opacity:1; transform:translateY(0) scale(1);} 80% {opacity:1; transform:translateY(0) scale(1);} 100% {opacity:0; transform:translateY(-20px) scale(0.95); pointer-events:none;} }</style>
+{{/has_alerts}}
+<div class="gamification-ui my-4 mx-auto" style="max-width: 1300px; padding: 0 5%;">
+
+    <div class="card shadow-lg border-0 mb-4" style="border-radius: 12px; background: linear-gradient(135deg, #1e293b, #0f172a);">
+        <div class="card-body p-4 text-white d-flex justify-content-between align-items-center flex-wrap">
+            <div>
+                <h3 class="font-weight-bold mb-1"><i class="fa fa-diamond text-warning mr-2"></i> The Reward Vault</h3>
+                <p class="text-light opacity-75 mb-0">Manage your consumables, keys, and academic certificates.</p>
+            </div>
+            <div class="d-flex gap-3 mt-3 mt-md-0">
+                <div class="bg-dark px-4 py-2 rounded shadow-sm text-center border" style="border-color: #334155 !important;">
+                    <span class="d-block text-muted text-uppercase font-weight-bold" style="font-size: 0.7rem; letter-spacing: 1px;">Active Frost Cores</span>
+                    <span class="h4 font-weight-bold text-info mb-0"><i class="fa fa-snowflake-o mr-1"></i> {{freeze_count}} / 2</span>
+                </div>
+                {{#has_double_xp}}
+                <div class="bg-dark px-4 py-2 rounded shadow-sm text-center border" style="border-color: #fbbf24 !important; animation: pulseGlow 2s infinite;">
+                    <span class="d-block text-warning text-uppercase font-weight-bold" style="font-size: 0.7rem; letter-spacing: 1px;">Scholar's Elixir</span>
+                    <span class="h4 font-weight-bold text-white mb-0"><i class="fa fa-flask mr-1"></i> Active</span>
+                </div>
+                <style>@keyframes pulseGlow { 0% { box-shadow: 0 0 0 0 rgba(251,191,36,0.4); } 70% { box-shadow: 0 0 0 10px rgba(251,191,36,0); } 100% { box-shadow: 0 0 0 0 rgba(251,191,36,0); } }</style>
+                {{/has_double_xp}}
+            </div>
+        </div>
+    </div>
+
+    <ul class="nav nav-pills mb-4" id="rewardTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active font-weight-bold px-4 py-2 rounded-pill shadow-sm mr-2" data-bs-toggle="pill" data-bs-target="#vault" type="button"><i class="fa fa-suitcase mr-1"></i> My Backpack</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link font-weight-bold px-4 py-2 rounded-pill shadow-sm mr-2" data-bs-toggle="pill" data-bs-target="#premium" type="button"><i class="fa fa-folder-open mr-1"></i> Premium Vault</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link font-weight-bold px-4 py-2 rounded-pill shadow-sm mr-2" data-bs-toggle="pill" data-bs-target="#certs" type="button"><i class="fa fa-certificate mr-1"></i> Certificates</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link font-weight-bold px-4 py-2 rounded-pill shadow-sm bg-light text-muted" data-bs-toggle="pill" data-bs-target="#store" type="button"><i class="fa fa-wrench mr-1"></i> Debug</button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="rewardTabsContent">
+        
+        <div class="tab-pane fade show active" id="vault" role="tabpanel">
+            <div class="row">
+                {{#has_inventory}}
+                    {{#inventory}}
+                        <div class="col-md-4 mb-4">
+                            <div class="card h-100 shadow-sm border-0 position-relative" style="border-radius: 12px; border-top: 4px solid {{#is_vip_key}}#fbbf24{{/is_vip_key}}{{^is_vip_key}}#4361ee{{/is_vip_key}} !important;">
+                                
+                                {{#has_multiple}}
+                                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="transform: translate(-50%, -50%); font-size: 0.9rem; padding: 6px 10px;">{{count}}</span>
+                                {{/has_multiple}}
+
+                                <div class="card-body text-center p-4 d-flex flex-column justify-content-between">
+                                    <div>
+                                        <div class="rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 60px; height: 60px; background: #f8fafc; font-size: 1.5rem; color: #475569;"><i class="fa {{icon}}"></i></div>
+                                        <h5 class="font-weight-bold text-dark">{{name}}</h5>
+                                        <p class="text-muted small mb-4">{{desc}}</p>
+                                    </div>
+                                    
+                                    <div class="w-100">
+                                        {{#is_freeze_coupon}}
+                                            {{#can_use}}<a href="{{wwwroot}}/blocks/gamification/action.php?action=consume_reward&do=use&invid={{invid}}&sesskey={{sesskey}}" class="btn btn-primary btn-sm rounded-pill font-weight-bold px-4 w-100 mb-2 shadow-sm"><i class="fa fa-snowflake-o mr-1"></i> Refill Slot</a>{{/can_use}}
+                                            {{^can_use}}<button class="btn btn-light btn-sm text-muted rounded-pill px-4 w-100 mb-2 border" disabled><i class="fa fa-lock mr-1"></i> Slots Full</button>{{/can_use}}
+                                            {{#can_sell}}<a href="{{wwwroot}}/blocks/gamification/action.php?action=consume_reward&do=sell&invid={{invid}}&sesskey={{sesskey}}" class="btn btn-outline-warning text-dark btn-sm rounded-pill font-weight-bold px-4 w-100 shadow-sm"><i class="fa fa-money mr-1"></i> Sell for {{sell_points}} XP</a>{{/can_sell}}
+                                        {{/is_freeze_coupon}}
+
+                                        {{#is_elixir}}
+                                            <a href="{{wwwroot}}/blocks/gamification/action.php?action=consume_reward&do=use&invid={{invid}}&sesskey={{sesskey}}" class="btn btn-warning text-dark btn-sm rounded-pill font-weight-bold px-4 w-100 shadow-sm mb-2"><i class="fa fa-bolt mr-1"></i> Drink Elixir</a>
+                                            {{#can_sell}}<a href="{{wwwroot}}/blocks/gamification/action.php?action=consume_reward&do=sell&invid={{invid}}&sesskey={{sesskey}}" class="btn btn-outline-secondary text-dark btn-sm rounded-pill font-weight-bold px-4 w-100 shadow-sm"><i class="fa fa-money mr-1"></i> Sell for {{sell_points}} XP</a>{{/can_sell}}
+                                        {{/is_elixir}}
+
+                                        {{#is_quiz_token}}
+                                            {{#has_quizzes}}
+                                                <form action="{{wwwroot}}/blocks/gamification/action.php" method="POST" class="m-0 text-left">
+                                                    <input type="hidden" name="action" value="consume_reward"><input type="hidden" name="invid" value="{{invid}}"><input type="hidden" name="do" value="use"><input type="hidden" name="sesskey" value="{{sesskey}}">
+                                                    <select name="extraid" class="form-select form-select-sm mb-2" required style="font-size: 0.8rem;">
+                                                        <option value="" disabled selected>-- Select Locked Quiz --</option>
+                                                        {{#quizzes}}<option value="{{quizid}}">{{course_name}}: {{name}}</option>{{/quizzes}}
+                                                    </select>
+                                                    <button type="submit" class="btn btn-success btn-sm w-100 rounded-pill font-weight-bold shadow-sm"><i class="fa fa-refresh mr-1"></i> Grant Attempt</button>
+                                                </form>
+                                            {{/has_quizzes}}
+                                            {{#no_quizzes}}<div class="alert alert-light border text-center text-muted p-2 mb-0" style="font-size: 0.8rem;"><i class="fa fa-check-circle mr-1"></i> No locked quizzes found.</div>{{/no_quizzes}}
+                                        {{/is_quiz_token}}
+
+                                        {{#is_vip_key}}
+                                            {{#vip_no_course}}
+                                                <div class="alert alert-danger p-2 mb-2 small"><i class="fa fa-exclamation-triangle mr-1"></i> No available VIP courses found.</div>
+                                                <a href="{{wwwroot}}/blocks/gamification/action.php?action=consume_reward&do=recheck&invid={{invid}}&sesskey={{sesskey}}" class="btn btn-primary btn-sm rounded-pill w-100 mb-2 font-weight-bold shadow-sm"><i class="fa fa-refresh mr-1"></i> Re-check Courses</a>
+                                            {{/vip_no_course}}
+                                            
+                                            {{#vip_enrolled}}
+                                                <a href="{{vip_course_url}}" class="btn btn-success text-white btn-sm rounded-pill font-weight-bold px-4 w-100 shadow-sm mb-2"><i class="fa fa-sign-in mr-1"></i> Enter VIP Course</a>
+                                            {{/vip_enrolled}}
+                                            
+                                            {{^vip_no_course}}{{^vip_enrolled}}
+                                                <a href="{{wwwroot}}/blocks/gamification/action.php?action=consume_reward&do=use&invid={{invid}}&sesskey={{sesskey}}" class="btn btn-warning text-dark btn-sm rounded-pill font-weight-bold px-4 w-100 shadow-sm mb-2"><i class="fa fa-key mr-1"></i> Unlock VIP Access</a>
+                                            {{/vip_enrolled}}{{/vip_no_course}}
+                                            
+                                            <a href="{{wwwroot}}/blocks/gamification/action.php?action=consume_reward&do=sell&invid={{invid}}&sesskey={{sesskey}}" class="btn btn-outline-warning text-dark btn-sm rounded-pill font-weight-bold px-4 w-100 shadow-sm"><i class="fa fa-money mr-1"></i> Sell for {{sell_points}} XP</a>
+                                        {{/is_vip_key}}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {{/inventory}}
+                {{/has_inventory}}
+                {{^has_inventory}}
+                    <div class="col-12 text-center py-5">
+                        <i class="fa fa-folder-open-o fa-4x text-muted mb-3 opacity-50"></i>
+                        <h4 class="text-dark font-weight-bold">Backpack Empty</h4>
+                        <p class="text-muted">You don't have any items yet. Check the catalog or wait for a Treasure Drop!</p>
+                    </div>
+                {{/has_inventory}}
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="premium" role="tabpanel">
+            <div class="d-flex justify-content-between align-items-center mb-4 p-4 bg-white shadow-sm" style="border-radius: 12px; border: 1px solid #eaedf1;">
+                <div>
+                    <h4 class="font-weight-bold text-info mb-1"><i class="fa fa-folder-open mr-2"></i> The Premium Vault</h4>
+                    <p class="text-muted mb-0" style="font-size: 0.95rem;">Unlock exclusive cheat sheets and study guides using Vault Passes.</p>
+                </div>
+                <div class="text-right">
+                    <span class="badge bg-primary rounded-pill px-3 py-2" style="font-size: 1rem;"><i class="fa fa-ticket mr-1"></i> {{vault_passes}} Passes Available</span>
+                    {{#all_vault_unlocked}}{{#has_vault_passes}}<a href="{{wwwroot}}/blocks/gamification/action.php?action=consume_reward&do=sell&invid={{vault_pass_invid}}&sesskey={{sesskey}}" class="btn btn-outline-warning text-dark btn-sm rounded-pill font-weight-bold px-3 ml-2 shadow-sm"><i class="fa fa-money mr-1"></i> Sell Pass</a>{{/has_vault_passes}}{{/all_vault_unlocked}}
+                </div>
+            </div>
+
+            <div class="row">
+                {{#has_vault_links}}
+                    {{#vault_links}}
+                        <div class="col-md-6 mb-3">
+                            <div class="card shadow-sm border-0 h-100 {{#locked}}bg-light{{/locked}}" style="border-radius: 10px;">
+                                <div class="card-body p-3 d-flex justify-content-between align-items-center">
+                                    <div class="d-flex align-items-center">
+                                        <div class="mr-3 text-{{#unlocked}}info{{/unlocked}}{{#locked}}muted{{/locked}}"><i class="fa fa-file-pdf-o fa-2x"></i></div>
+                                        <div>
+                                            <h6 class="font-weight-bold mb-0 {{#locked}}text-muted{{/locked}}">{{name}}</h6>
+                                            {{#unlocked}}<span class="badge bg-success text-white mt-1">Unlocked</span>{{/unlocked}}
+                                        </div>
+                                    </div>
+                                    <div>
+                                        {{#unlocked}}<a href="{{url}}" target="_blank" class="btn btn-info text-white font-weight-bold shadow-sm rounded-pill px-3"><i class="fa fa-external-link"></i></a>{{/unlocked}}
+                                        {{#locked}}
+                                            {{#has_vault_passes}}<a href="{{wwwroot}}/blocks/gamification/action.php?action=consume_reward&do=use_vault&invid=0&extraid={{hash}}&sesskey={{sesskey}}" class="btn btn-outline-primary btn-sm font-weight-bold rounded-pill shadow-sm"><i class="fa fa-unlock mr-1"></i> Unlock</a>{{/has_vault_passes}}
+                                            {{^has_vault_passes}}<button class="btn btn-light btn-sm text-muted border rounded-pill" disabled><i class="fa fa-lock"></i></button>{{/has_vault_passes}}
+                                        {{/locked}}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {{/vault_links}}
+                {{/has_vault_links}}
+                {{^has_vault_links}}<div class="col-12 text-center text-muted py-4">No Vault links configured by Admin.</div>{{/has_vault_links}}
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="certs" role="tabpanel">
+            <div class="row">
+                {{#has_certs}}
+                    {{#certificates}}
+                        <div class="col-md-6 mb-4">
+                            <div class="card shadow-sm border-0 h-100" style="border-radius: 12px; overflow: hidden;">
+                                <div class="card-body p-4 d-flex justify-content-between align-items-center {{#unlocked}}bg-white{{/unlocked}}{{^unlocked}}bg-light{{/unlocked}}">
+                                    <div class="pr-3">
+                                        <h5 class="font-weight-bold {{#unlocked}}text-dark{{/unlocked}}{{^unlocked}}text-muted{{/unlocked}} mb-1">{{name}}</h5>
+                                        <p class="text-muted small mb-0">Official Gamification Certificate</p>
+                                    </div>
+                                    <div class="text-right flex-shrink-0">
+                                        {{#unlocked}}<a href="{{wwwroot}}/blocks/gamification/certificate.php?courseid={{courseid}}&sesskey={{sesskey}}" class="btn btn-success btn-sm font-weight-bold shadow-sm rounded-pill px-4 py-2"><i class="fa fa-download mr-1"></i> PDF</a>{{/unlocked}}
+                                        {{^unlocked}}<span class="badge bg-secondary text-white rounded-pill px-3 py-2"><i class="fa fa-lock mr-1"></i> Incomplete</span>{{/unlocked}}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {{/certificates}}
+                {{/has_certs}}
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="store" role="tabpanel">
+            <div class="alert alert-warning border-0 shadow-sm font-weight-bold mb-4 d-flex justify-content-between align-items-center">
+                <span><i class="fa fa-wrench mr-2"></i> DEBUG MODE: Manually test drops.</span>
+                <a href="{{wwwroot}}/blocks/gamification/action.php?action=debug_loot_drop&sesskey={{sesskey}}" class="btn btn-dark btn-sm font-weight-bold shadow-sm"><i class="fa fa-gift mr-1"></i> Simulate Treasure Chest</a>
+            </div>
+            
+            <div class="row">
+                {{#shop_items}}
+                    <div class="col-md-4 mb-4">
+                        <div class="card h-100 shadow-sm border-0" style="border-radius: 12px;">
+                            <div class="card-body p-4 d-flex align-items-center">
+                                <i class="fa {{icon}} fa-2x text-muted mr-3"></i>
+                                <div>
+                                    <h6 class="font-weight-bold text-dark mb-1">{{name}}</h6>
+                                    <a href="{{wwwroot}}/blocks/gamification/action.php?action=debug_grant_reward&rewardid={{id}}&sesskey={{sesskey}}" class="badge bg-danger text-white rounded-pill p-2 text-decoration-none">GET ITEM (Debug)</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {{/shop_items}}
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    document.querySelectorAll('#rewardTabs .nav-link').forEach(button => {
+        button.addEventListener('click', () => {
+            document.querySelectorAll('#rewardTabs .nav-link').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-pane').forEach(p => { p.classList.remove('show', 'active'); });
+            button.classList.add('active');
+            document.querySelector(button.getAttribute('data-bs-target')).classList.add('show', 'active');
+        });
+    });
+</script>

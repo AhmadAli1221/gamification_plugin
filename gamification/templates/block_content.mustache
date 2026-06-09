@@ -1,0 +1,324 @@
+{{#has_celebrations}}
+    <div id="celebration-queue">
+        {{#celebrations}}
+        <div class="gamification-site-celebration d-none justify-content-center align-items-center" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: {{#is_epic}}rgba(30, 20, 0, 0.95){{/is_epic}}{{^is_epic}}rgba(0,0,0,0.85){{/is_epic}}; z-index: 10000; flex-direction: column;">
+            <div style="width: 180px; height: 180px; margin-bottom: 2rem; animation: badgePopSpin 1.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;">{{{svg}}}</div>
+            <h1 class="{{#is_epic}}text-warning{{/is_epic}}{{^is_epic}}text-white{{/is_epic}} display-4 font-weight-bold" style="animation: slideUp 1s ease-out;">{{#is_epic}}LEGENDARY LOOT{{/is_epic}}{{^is_epic}}ACHIEVEMENT UNLOCKED{{/is_epic}}</h1>
+            <h2 class="text-info mt-2" style="animation: slideUp 1.2s ease-out;">{{task}}</h2>
+            <button class="btn btn-lg btn-outline-light mt-5" onclick="nextCelebration(this)">Continue</button>
+        </div>
+        {{/celebrations}}
+    </div>
+    <script>
+        function nextCelebration(btn) {
+            let current = btn.closest('.gamification-site-celebration');
+            let next = current.nextElementSibling;
+            current.remove();
+            if (next && next.classList.contains('gamification-site-celebration')) {
+                next.classList.remove('d-none');
+                next.classList.add('d-flex');
+            }
+        }
+        document.addEventListener("DOMContentLoaded", function() {
+            let firstCel = document.querySelector('.gamification-site-celebration');
+            if (firstCel) { firstCel.classList.remove('d-none'); firstCel.classList.add('d-flex'); }
+        });
+    </script>
+    <style>@keyframes badgePopSpin { 0% { transform: scale(0) rotate(-180deg); opacity: 0; } 80% { transform: scale(1.1) rotate(10deg); opacity: 1; } 100% { transform: scale(1) rotate(0deg); } } @keyframes slideUp { 0% { transform: translateY(50px); opacity: 0; } 100% { transform: translateY(0); opacity: 1; } }</style>
+{{/has_celebrations}}
+
+{{#has_alerts}}
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            let container = document.getElementById('gamification-toast-container');
+            if (!container) {
+                container = document.createElement('div'); container.id = 'gamification-toast-container';
+                container.style.cssText = 'position: fixed; top: 70px; left: 50%; transform: translateX(-50%); z-index: 9999; display: flex; flex-direction: column; gap: 10px; pointer-events: none;';
+                document.body.appendChild(container);
+            }
+            {{#alerts}}
+                let toast = document.createElement('div'); toast.className = 'alert shadow text-center';
+                toast.style.cssText = 'min-width: 280px; border-radius: 12px; border: 2px solid #28a745; background-color: #d4edda; animation: dropAndFade 4s forwards;';
+                toast.innerHTML = '<h4 class="mb-0 text-success font-weight-bold">{{points}}</h4><small class="text-dark">{{task}}</small>';
+                container.appendChild(toast);
+            {{/alerts}}
+            setTimeout(() => { if(container) container.innerHTML = ''; }, 4500);
+        });
+    </script>
+    <style>@keyframes dropAndFade { 0% {opacity:0; transform:translateY(-30px) scale(0.95);} 10% {opacity:1; transform:translateY(0) scale(1);} 80% {opacity:1; transform:translateY(0) scale(1);} 100% {opacity:0; transform:translateY(-20px) scale(0.95); pointer-events:none;} }</style>
+{{/has_alerts}}
+
+<style>
+    /* STREAK UI */
+    .g-streak-week { display: flex; justify-content: center; gap: 8px; margin: 10px 0 20px 0; }
+    .g-streak-day { display: flex; flex-direction: column; align-items: center; }
+    .g-streak-lbl { font-size: 0.65rem; font-weight: bold; color: #adb5bd; margin-bottom: 4px; }
+    .g-streak-dot { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: bold; }
+    .g-streak-day.done .g-streak-lbl { color: #f59e0b; }
+    .g-streak-day.done .g-streak-dot { background-color: #f59e0b; color: #fff; }
+    .g-streak-day.frozen .g-streak-lbl { color: #0ea5e9; }
+    .g-streak-day.frozen .g-streak-dot { background-color: #e0f2fe; color: #0284c7; border: 2px solid #7dd3fc; }
+    .g-streak-day.missed .g-streak-dot { background-color: #f1f5f9; color: #94a3b8; }
+    .g-streak-day.future .g-streak-dot { background-color: #f8fafc; border: 2px dashed #cbd5e1; color: transparent; }
+    .g-streak-day.pending .g-streak-dot { background-color: #fff; border: 2px solid #f59e0b; color: transparent; }
+    
+    /* LEVEL PATH UI */
+    .level-path-container { display: flex; align-items: center; justify-content: center; margin: 15px 0 30px 0; padding: 10px 0; }
+    .path-node-wrapper { display: flex; align-items: center; z-index: 2; position: relative; }
+    .path-line { height: 4px; width: 30px; background-color: #e2e8f0; z-index: 1; }
+    .path-line.passed-line { background-color: #22c55e; }
+    
+    .path-node { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.85rem; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+    .path-node.passed { background-color: #22c55e; color: #fff; }
+    .path-node.current { width: 44px; height: 44px; background-color: #3b82f6; color: #fff; border: 3px solid #bfdbfe; font-size: 1.1rem; }
+    .path-node.locked { background-color: #f8fafc; color: #94a3b8; border: 2px solid #e2e8f0; }
+    .path-node.reward-node { border-radius: 8px; transform: rotate(45deg); border: 2px solid #fbbf24; background-color: #fef3c7; }
+    .path-node.reward-node > * { transform: rotate(-45deg); color: #d97706; font-size: 1rem; }
+    
+    .path-node.claimable { animation: levelPulse 2s infinite; cursor: pointer; text-decoration: none; }
+    .path-node.claimable:hover { transform: scale(1.15) rotate(45deg); }
+
+    /* DAILY MAP */
+    .gmap-container { display: flex; align-items: center; justify-content: space-between; padding: 10px 5px; position: relative; }
+    .gmap-line { flex-grow: 1; height: 3px; background-color: #dee2e6; margin: 0 5px; z-index: 1; }
+    .gmap-line.active { background-color: #28a745; }
+    .gmap-node { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.75rem; z-index: 2; position: relative; border: 3px solid #dee2e6; background: #fff; color: #adb5bd; }
+    .gmap-node.start { border-color: #4361ee; background: #4361ee; color: #fff; }
+    .gmap-node.claimed { border-color: #28a745; background: #28a745; color: #fff; }
+    .gmap-node.ready { border-color: #ffc107; background: #ffc107; color: #000; cursor: pointer; animation: nodePulse 1.5s infinite; box-shadow: 0 0 10px rgba(255, 193, 7, 0.6); }
+    .gmap-node.ready:hover { transform: scale(1.1); text-decoration: none; color: #000; }
+    
+    .gmap-chest { width: 45px; height: 45px; z-index: 2; transition: transform 0.2s; position: relative; }
+    .gmap-chest.locked { filter: grayscale(100%) opacity(40%); }
+    .gmap-chest.ready { cursor: pointer; filter: drop-shadow(0px 4px 8px rgba(251,191,36,0.8)); animation: nodePulse 1.5s infinite; }
+    .gmap-chest.ready:hover { transform: scale(1.15); }
+    .gmap-chest.claimed { filter: drop-shadow(0px 6px 8px rgba(251,191,36,0.6)); }
+    
+    @keyframes nodePulse { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
+    @keyframes levelPulse { 0% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.6); } 70% { box-shadow: 0 0 0 12px rgba(251, 191, 36, 0); } 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0); } }
+    
+    .gmap-label { position: absolute; bottom: -20px; font-size: 0.65rem; font-weight: bold; color: #6c757d; white-space: nowrap; }
+    .gmap-node.ready .gmap-label { color: #d39e00; }
+
+    /* TOOLTIP FIX: Solid background with a high z-index and no clipping */
+    .chest-tooltip {
+        display: none; position: absolute; bottom: 65px; left: 50%; transform: translateX(-50%);
+        background: rgba(15, 23, 42, 0.98); color: #fff; padding: 12px 16px; border-radius: 8px; width: 230px;
+        font-size: 0.75rem; text-align: left; z-index: 1050; box-shadow: 0 15px 35px rgba(0,0,0,0.6); 
+        border: 1px solid #334155; backdrop-filter: blur(8px);
+    }
+    .chest-tooltip::after {
+        content: ''; position: absolute; top: 100%; left: 50%; margin-left: -6px;
+        border-width: 6px; border-style: solid; border-color: rgba(15, 23, 42, 0.98) transparent transparent transparent;
+    }
+    .gmap-chest:hover .chest-tooltip { display: block; }
+</style>
+
+<div class="gamification-dashboard py-2 text-center">
+    
+    {{#has_streak}}
+        <h1 class="display-4 font-weight-bold mb-0" style="color: #f59e0b;"><i class="fa fa-fire"></i> {{streak}}</h1>
+        <h6 class="text-uppercase font-weight-bold text-muted mb-3" style="letter-spacing: 1px;">Day Streak</h6>
+        
+        <div class="g-streak-week">
+            {{#week_days}}
+                <div class="g-streak-day {{#is_done}}done{{/is_done}} {{#is_frozen}}frozen{{/is_frozen}} {{#is_missed}}missed{{/is_missed}} {{#is_future}}future{{/is_future}} {{#is_pending}}pending{{/is_pending}}">
+                    <div class="g-streak-lbl">{{name}}</div>
+                    <div class="g-streak-dot">
+                        {{#is_done}}<i class="fa fa-check"></i>{{/is_done}}
+                        {{#is_frozen}}<i class="fa fa-snowflake-o"></i>{{/is_frozen}}
+                        {{#is_missed}}<i class="fa fa-times text-muted" style="opacity: 0.5;"></i>{{/is_missed}}
+                    </div>
+                </div>
+            {{/week_days}}
+        </div>
+
+        {{#has_frozen_streak}}
+            <span class="badge rounded-pill px-3 py-2 shadow-sm mb-3" style="background-color: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; font-size: 0.85rem;">
+                ❄️ Streak Saved by Frost Core!
+            </span>
+        {{/has_frozen_streak}}
+    {{/has_streak}}
+
+    <hr class="border-light mt-0 mb-4">
+
+    <h6 class="text-uppercase text-muted mb-0 font-weight-bold tracking-wide">Level {{level}}</h6>
+    <div class="display-5 font-weight-bold text-primary mb-2" style="font-size: 2.2rem; letter-spacing: -1px;">{{tier}}</div>
+
+    <div class="level-path-container">
+        {{#level_path}}
+            <div class="path-node-wrapper">
+                {{#is_passed}}<div class="path-node passed"><i class="fa fa-check"></i></div>{{/is_passed}}
+                {{#is_current}}<div class="path-node current"><div class="lvl-text">{{level}}</div></div>{{/is_current}}
+                {{#is_claimable}}
+                    <a href="{{wwwroot}}/blocks/gamification/action.php?action=claim_level_reward&level={{level}}&sesskey={{sesskey}}" class="path-node claimable reward-node"><i class="fa fa-gift"></i></a>
+                {{/is_claimable}}
+                {{#is_locked}}
+                    <div class="path-node locked {{#is_reward}}reward-node{{/is_reward}}">
+                        {{#is_reward}}<i class="fa fa-lock"></i>{{/is_reward}}{{^is_reward}}{{level}}{{/is_reward}}
+                    </div>
+                {{/is_locked}}
+            </div>
+            {{^is_last}}<div class="path-line {{#is_passed}}passed-line{{/is_passed}}"></div>{{/is_last}}
+        {{/level_path}}
+    </div>
+
+    <div class="d-flex justify-content-between align-items-end mb-1 px-1 text-left">
+        <strong style="font-size: 1.1rem;">{{xp}} XP</strong>
+        {{#has_next_tier}}<small class="text-muted">Next: {{next_tier_xp}} XP</small>{{/has_next_tier}}
+        {{^has_next_tier}}<small class="text-muted">Max Rank</small>{{/has_next_tier}}
+    </div>
+    <div class="progress mb-4 shadow-sm" style="height: 12px; border-radius: 6px;">
+        <div class="progress-bar bg-success progress-bar-striped progress-bar-animated" role="progressbar" style="width: {{progress_percent}}%"></div>
+    </div>
+
+    {{#has_double_xp}}
+        <div class="alert px-3 py-2 mt-3 mb-0 text-center shadow-sm" style="border-radius: 8px; background: linear-gradient(90deg, #fbbf24, #f59e0b); color: #fff; font-weight: bold;">
+            <i class="fa fa-bolt mr-1"></i> Double XP Active!
+            <div id="dxp-timer" style="font-size: 0.8rem; opacity: 0.9;"></div>
+        </div>
+        <script>
+            function updateDxpTimer() {
+                var diff = ({{double_xp_until}} * 1000) - new Date().getTime();
+                if (diff < 0) { document.getElementById('dxp-timer').innerHTML = "Expired"; return; }
+                var h = Math.floor(diff / (1000 * 60 * 60)); var m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60)); var s = Math.floor((diff % (1000 * 60)) / 1000);
+                document.getElementById('dxp-timer').innerHTML = h + 'h ' + m + 'm ' + s + 's left';
+            }
+            setInterval(updateDxpTimer, 1000); updateDxpTimer();
+        </script>
+    {{/has_double_xp}}
+
+    <hr class="border-light mt-4 mb-3">
+
+    {{^attendance_marked}}
+        <a href="{{wwwroot}}/blocks/gamification/action.php?action=attendance&sesskey={{sesskey}}" class="btn btn-success btn-sm w-100 mb-3 font-weight-bold shadow-sm py-2" style="border-radius: 8px;"><i class="fa fa-hand-paper-o mr-1"></i> Mark Daily Attendance</a>
+    {{/attendance_marked}}
+    {{#attendance_marked}}
+        <button class="btn btn-light btn-sm w-100 mb-3 font-weight-bold border shadow-sm py-2 disabled" style="border-radius: 8px;"><i class="fa fa-check text-success mr-1"></i> Attendance Logged</button>
+    {{/attendance_marked}}
+
+    <div class="card border-0 shadow-sm mt-3 mb-3 text-left" style="border-radius: 10px; background: #f8fafc;">
+        <div class="card-body p-3">
+            <h6 class="font-weight-bold text-dark mb-4 d-flex justify-content-between align-items-center">
+                <span><i class="fa fa-map-o text-primary mr-1"></i> Daily Quests</span>
+                <span class="badge bg-white text-muted border shadow-sm" id="gami-reset-timer" style="font-size: 0.65rem;">--:--</span>
+            </h6>
+            <script>
+                function updateGamiTimer() {
+                    var now = new Date(); var tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+                    var diff = tomorrow - now;
+                    var h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                    var m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                    document.getElementById('gami-reset-timer').innerHTML = '<i class="fa fa-clock-o mr-1"></i>Resets in ' + h + 'h ' + m + 'm';
+                }
+                setInterval(updateGamiTimer, 60000); updateGamiTimer();
+            </script>
+            <div class="d-flex flex-column gap-3 mb-4">
+                {{#quests}}
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div class="pr-2">
+                            <div style="font-size: 0.85rem; font-weight: {{#is_done}}bold{{/is_done}}{{^is_done}}600{{/is_done}};" class="{{#is_done}}text-success{{/is_done}}{{^is_done}}text-dark{{/is_done}} mb-1">
+                                {{#is_done}}<i class="fa fa-check-circle mr-1"></i>{{/is_done}}
+                                {{^is_done}}<i class="fa fa-circle-o text-muted mr-1"></i>{{/is_done}}
+                                {{#has_url}}<a href="{{url}}" class="{{#is_done}}text-success{{/is_done}}{{^is_done}}text-primary{{/is_done}} text-decoration-none">{{name}}</a>{{/has_url}}
+                                {{^has_url}}{{name}}{{/has_url}}
+                            </div>
+                            {{#has_course}}<div class="text-muted ml-3" style="font-size: 0.7rem; line-height: 1.2;"><i class="fa fa-book mr-1"></i>{{course_name}}</div>{{/has_course}}
+                        </div>
+                        <span class="badge {{#is_done}}bg-success text-white{{/is_done}}{{^is_done}}bg-light text-muted border{{/is_done}} rounded-pill mt-1" style="font-size: 0.75rem; flex-shrink: 0;">{{progress}}/{{target}}</span>
+                    </div>
+                {{/quests}}
+            </div>
+
+            <div class="gmap-container mt-2 mb-3 px-2">
+                <div class="gmap-node start"><i class="fa fa-flag"></i></div>
+                <div class="gmap-line {{#map.n1.claimed}}active{{/map.n1.claimed}}{{#map.n1.ready}}active{{/map.n1.ready}}"></div>
+                
+                {{#map.n1.locked}}<div class="gmap-node"><span class="gmap-label">5 XP</span></div>{{/map.n1.locked}}
+                {{#map.n1.ready}}<a href="{{wwwroot}}/blocks/gamification/action.php?action=claim_quest&sesskey={{sesskey}}" class="gmap-node ready"><i class="fa fa-hand-pointer-o"></i><span class="gmap-label">Claim!</span></a>{{/map.n1.ready}}
+                {{#map.n1.claimed}}<div class="gmap-node claimed"><i class="fa fa-check"></i><span class="gmap-label">5 XP</span></div>{{/map.n1.claimed}}
+                
+                <div class="gmap-line {{#map.n2.claimed}}active{{/map.n2.claimed}}{{#map.n2.ready}}active{{/map.n2.ready}}"></div>
+
+                {{#map.n2.locked}}<div class="gmap-node"><span class="gmap-label">10 XP</span></div>{{/map.n2.locked}}
+                {{#map.n2.ready}}<a href="{{wwwroot}}/blocks/gamification/action.php?action=claim_quest&sesskey={{sesskey}}" class="gmap-node ready"><i class="fa fa-hand-pointer-o"></i><span class="gmap-label">Claim!</span></a>{{/map.n2.ready}}
+                {{#map.n2.claimed}}<div class="gmap-node claimed"><i class="fa fa-check"></i><span class="gmap-label">10 XP</span></div>{{/map.n2.claimed}}
+
+                <div class="gmap-line {{#map.n3.claimed}}active{{/map.n3.claimed}}{{#map.n3.ready}}active{{/map.n3.ready}}"></div>
+
+                {{#map.n3.locked}}
+                    <div class="gmap-chest locked">
+                        <div class="chest-tooltip">
+                            <strong class="d-block mb-2 text-warning border-bottom border-secondary pb-1"><i class="fa fa-gift"></i> Loot Drop Chances</strong>
+                            <div class="d-flex justify-content-between mb-1"><span>Base Reward:</span><span class="text-success">+50 XP</span></div>
+                            <div class="d-flex justify-content-between mb-1"><span class="opacity-75">None (Just XP):</span><span>60%</span></div>
+                            <div class="d-flex justify-content-between mb-1"><span>Frost Core:</span><span class="text-info">15%</span></div>
+                            <div class="d-flex justify-content-between mb-1"><span>Elixir Potion:</span><span class="text-warning">10%</span></div>
+                            <div class="d-flex justify-content-between mb-1"><span>Vault Pass:</span><span class="text-primary">8%</span></div>
+                            <div class="d-flex justify-content-between mb-1"><span>Second Wind:</span><span class="text-danger">5%</span></div>
+                            <div class="d-flex justify-content-between border-top border-secondary mt-2 pt-2"><strong class="text-warning">VIP Master Key:</strong><strong class="text-warning">2%</strong></div>
+                        </div>
+                        <svg viewBox="0 0 100 100"><path d="M15 45 L85 45 L80 85 L20 85 Z" fill="#b45309"/><path d="M10 45 C 10 20, 90 20, 90 45 Z" fill="#d97706"/><rect x="42" y="40" width="16" height="10" rx="2" fill="#fef08a"/><circle cx="50" cy="45" r="2" fill="#92400e"/><path d="M25 45 L25 85 M40 45 L40 85 M60 45 L60 85 M75 45 L75 85" stroke="#92400e" stroke-width="2"/></svg>
+                        <span class="gmap-label">Loot</span>
+                    </div>
+                {{/map.n3.locked}}
+                {{#map.n3.ready}}
+                    <a href="{{wwwroot}}/blocks/gamification/action.php?action=claim_quest&sesskey={{sesskey}}" class="gmap-chest ready text-decoration-none">
+                        <div class="chest-tooltip">
+                            <strong class="d-block mb-2 text-warning border-bottom border-secondary pb-1"><i class="fa fa-gift"></i> Loot Drop Chances</strong>
+                            <div class="d-flex justify-content-between mb-1"><span>Base Reward:</span><span class="text-success">+50 XP</span></div>
+                            <div class="d-flex justify-content-between mb-1"><span class="opacity-75">None (Just XP):</span><span>60%</span></div>
+                            <div class="d-flex justify-content-between mb-1"><span>Frost Core:</span><span class="text-info">15%</span></div>
+                            <div class="d-flex justify-content-between mb-1"><span>Elixir Potion:</span><span class="text-warning">10%</span></div>
+                            <div class="d-flex justify-content-between mb-1"><span>Vault Pass:</span><span class="text-primary">8%</span></div>
+                            <div class="d-flex justify-content-between mb-1"><span>Second Wind:</span><span class="text-danger">5%</span></div>
+                            <div class="d-flex justify-content-between border-top border-secondary mt-2 pt-2"><strong class="text-warning">VIP Master Key:</strong><strong class="text-warning">2%</strong></div>
+                        </div>
+                        <svg viewBox="0 0 100 100"><path d="M15 45 L85 45 L80 85 L20 85 Z" fill="#b45309"/><path d="M10 45 C 10 20, 90 20, 90 45 Z" fill="#d97706"/><rect x="42" y="40" width="16" height="10" rx="2" fill="#fef08a"/><circle cx="50" cy="45" r="2" fill="#92400e"/><path d="M25 45 L25 85 M40 45 L40 85 M60 45 L60 85 M75 45 L75 85" stroke="#92400e" stroke-width="2"/></svg>
+                        <span class="gmap-label">Claim!</span>
+                    </a>
+                {{/map.n3.ready}}
+                {{#map.n3.claimed}}
+                    <div class="gmap-chest claimed">
+                        <svg viewBox="0 0 100 100">
+                            <path d="M15 45 L85 45 L80 85 L20 85 Z" fill="#b45309"/><path d="M10 45 C 10 20, 90 20, 90 45 Z" fill="#d97706"/><rect x="42" y="40" width="16" height="10" rx="2" fill="#fef08a"/><circle cx="50" cy="45" r="2" fill="#92400e"/><path d="M25 45 L25 85 M40 45 L40 85 M60 45 L60 85 M75 45 L75 85" stroke="#92400e" stroke-width="2"/>
+                            <circle cx="80" cy="75" r="20" fill="#28a745" stroke="#ffffff" stroke-width="3"/>
+                            <path d="M72 75 L77 80 L87 68" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <span class="gmap-label text-success">Claimed</span>
+                    </div>
+                {{/map.n3.claimed}}
+            </div>
+        </div>
+    </div>
+
+    <button class="btn btn-sm btn-outline-secondary w-100 mb-3 font-weight-bold" type="button" onclick="document.getElementById('gami-history').classList.toggle('d-none')"><i class="fa fa-history"></i> Recent Activity</button>
+    
+    <div id="gami-history" class="d-none text-left mb-3">
+        {{#has_history}}
+            <div class="list-group shadow-sm border-0" style="border-radius: 8px; overflow: hidden;">
+                {{#history}}
+                    <div class="list-group-item px-3 py-3 d-flex justify-content-between align-items-center bg-light border-bottom">
+                        <div class="d-flex align-items-start w-100 mr-2">
+                            <div class="icon-circle {{icon_bg}} text-white mr-3 d-flex align-items-center justify-content-center mt-1" style="width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;"><i class="fa {{icon}}"></i></div>
+                            <div style="flex-grow: 1;">
+                                <div class="font-weight-bold text-dark mb-1" style="font-size: 0.9rem; line-height: 1.3;">{{task}} {{#has_mod_badge}}<span class="badge bg-white text-secondary border ml-1" style="font-size: 0.65rem; vertical-align: bottom;">{{mod_badge}}</span>{{/has_mod_badge}}</div>
+                                <small class="text-muted d-block" style="font-size: 0.75rem;"><i class="fa fa-clock-o mr-1"></i>{{time}}</small>
+                            </div>
+                        </div>
+                        {{#is_zero}}<span class="badge bg-secondary rounded-pill text-white shadow-sm" style="font-size: 0.75rem; padding: 6px 10px;">Item</span>{{/is_zero}}
+                        {{^is_zero}}<span class="badge bg-success rounded-pill text-white shadow-sm" style="font-size: 0.85rem; padding: 6px 10px;">+{{points}}</span>{{/is_zero}}
+                    </div>
+                {{/history}}
+            </div>
+        {{/has_history}}
+        {{^has_history}}<div class="alert alert-light text-center py-2 border shadow-sm rounded mb-0"><small class="text-muted">No XP earned yet.</small></div>{{/has_history}}
+    </div>
+
+    <hr>
+    <div class="row g-2">
+        <div class="col-6"><a href="{{wwwroot}}/blocks/gamification/leaderboard.php" class="btn btn-outline-primary btn-sm w-100 py-2" style="border-radius: 8px;"><i class="fa fa-trophy d-block mb-1" style="font-size: 1.2rem;"></i> Leaders</a></div>
+        <div class="col-6"><a href="{{wwwroot}}/blocks/gamification/badges.php" class="btn btn-outline-info btn-sm w-100 py-2" style="border-radius: 8px;"><i class="fa fa-shield d-block mb-1" style="font-size: 1.2rem;"></i> Badges</a></div>
+        <div class="col-12"><a href="{{wwwroot}}/blocks/gamification/rewards.php" class="btn btn-outline-dark btn-sm w-100 py-2 mt-1" style="border-radius: 8px;"><i class="fa fa-diamond d-block mb-1" style="font-size: 1.2rem;"></i> Reward Vault</a></div>
+    </div>
+</div>
